@@ -14,6 +14,7 @@ from src.ai.response_composer import response_composer
 from src.ai.quality_guard import quality_guard
 from src.ai.user_context_handler import UserContextHandler
 from src.utils.ai_logging import ai_logger
+from src.utils.dapr.state_manager import state_manager
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,8 @@ class ChatbotOrchestrator:
     """
     def __init__(self):
         self.user_context_handler = UserContextHandler()
-        self.conversation_states = {}  # In production, this should be stored in a persistent store
+        # In production, conversation states are stored in Dapr state store
+        # self.conversation_states = {}  # In-memory storage - replaced with Dapr state management
 
     async def process_message(
         self,
@@ -218,9 +220,11 @@ class ChatbotOrchestrator:
         """
         Get conversation context for the current session
         """
-        if session_id in self.conversation_states:
-            return self.conversation_states[session_id]
-        else:
+        # Use Dapr state management to get conversation context
+        state_key = f"chat:session:{session_id}"
+        context = await state_manager.get_state(state_key)
+        
+        if context is None:
             # Create a new conversation context
             context = {
                 "session_id": session_id,
@@ -230,8 +234,10 @@ class ChatbotOrchestrator:
                 "pending_actions": {},
                 "conversation_history": []
             }
-            self.conversation_states[session_id] = context
-            return context
+            # Save to Dapr state store with 1-hour TTL
+            await state_manager.save_state(state_key, context, ttl_seconds=3600)
+        
+        return context
 
     async def _update_conversation_state(
         self,
@@ -243,10 +249,14 @@ class ChatbotOrchestrator:
         """
         Update conversation state based on the interaction
         """
-        if session_id not in self.conversation_states:
-            await self._get_conversation_context(session_id, user_id)
-
-        context = self.conversation_states[session_id]
+        # Get current context from Dapr state store
+        state_key = f"chat:session:{session_id}"
+        context = await state_manager.get_state(state_key)
+        
+        if context is None:
+            # If no context exists, create one
+            context = await self._get_conversation_context(session_id, user_id)
+        
         context["turn_count"] += 1
         context["last_intent"] = intent.intent_type.value
         context["conversation_history"].append({
@@ -260,18 +270,24 @@ class ChatbotOrchestrator:
         if len(context["conversation_history"]) > 10:
             context["conversation_history"] = context["conversation_history"][-10:]
 
+        # Save updated context back to Dapr state store with 1-hour TTL
+        await state_manager.save_state(state_key, context, ttl_seconds=3600)
+
     async def handle_confirmation(self, session_id: str, user_response: str) -> Dict[str, Any]:
         """
         Handle user confirmation responses (yes/no) in the context of pending actions
         """
-        if session_id not in self.conversation_states:
+        # Get context from Dapr state store
+        state_key = f"chat:session:{session_id}"
+        context = await state_manager.get_state(state_key)
+        
+        if context is None:
             return {
                 "response": "I don't have any pending actions to confirm.",
                 "response_type": "error",
                 "session_id": session_id
             }
 
-        context = self.conversation_states[session_id]
         pending_action = context.get("pending_actions", {})
 
         if not pending_action:
@@ -310,6 +326,9 @@ class ChatbotOrchestrator:
                 # Clear the pending action after successful completion
                 context["pending_actions"] = {}
 
+                # Save updated context back to Dapr state store
+                await state_manager.save_state(state_key, context, ttl_seconds=3600)
+
                 return {
                     "response": composed_response,
                     "response_type": operation_result.get("response_type", "success"),
@@ -345,6 +364,9 @@ class ChatbotOrchestrator:
                     # Clear the pending action after successful completion
                     context["pending_actions"] = {}
 
+                    # Save updated context back to Dapr state store
+                    await state_manager.save_state(state_key, context, ttl_seconds=3600)
+
                     return {
                         "response": composed_response,
                         "response_type": operation_result.get("response_type", "success"),
@@ -362,6 +384,10 @@ class ChatbotOrchestrator:
         elif user_response_lower in ['no', 'n', 'cancel', 'no thanks', 'stop', 'nope', 'never mind', 'nevermind']:
             # User declined, cancel the action
             context["pending_actions"] = {}
+
+            # Save updated context back to Dapr state store
+            await state_manager.save_state(state_key, context, ttl_seconds=3600)
+
             return {
                 "response": "I've canceled that action.",
                 "response_type": "success",

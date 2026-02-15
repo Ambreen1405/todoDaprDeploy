@@ -12,12 +12,13 @@ The application allows users to register accounts, log in securely, and manage t
 
 ## Kubernetes Deployment
 
-The application can be deployed to Kubernetes using the provided Helm chart.
+The application can be deployed to Kubernetes using the provided Helm chart with integrated Dapr (Distributed Application Runtime) for enhanced microservice capabilities.
 
 ### Prerequisites
 - Docker
 - Kubernetes cluster (Minikube for local development)
 - Helm 3+
+- Dapr CLI (optional, for local development)
 
 ### Local Development with Minikube
 
@@ -26,12 +27,21 @@ The application can be deployed to Kubernetes using the provided Helm chart.
    minikube start --memory=4096 --cpus=2
    ```
 
-2. Set Docker environment:
+2. Install Dapr in your Kubernetes cluster:
+   ```bash
+   dapr init -k
+   # Or using Helm:
+   # helm repo add dapr https://dapr.github.io/helm-charts
+   # helm repo update
+   # helm install dapr dapr/dapr --namespace dapr-system --create-namespace --wait
+   ```
+
+3. Set Docker environment:
    ```bash
    eval $(minikube docker-env)
    ```
 
-3. Build Docker images:
+4. Build Docker images:
    ```bash
    # Build frontend
    docker build -t todo-frontend:latest -f ./frontend/Dockerfile ./frontend
@@ -40,18 +50,34 @@ The application can be deployed to Kubernetes using the provided Helm chart.
    docker build -t todo-backend:latest -f ./backend/Dockerfile ./backend
    ```
 
-4. Install the Helm chart:
+5. Install the Helm chart:
    ```bash
    cd helm/todo-chart
    helm install todo-app .
    ```
 
-5. Access the application:
+6. Access the application:
    ```bash
    minikube service todo-app-frontend --url
    ```
 
 For detailed deployment instructions, see [docs/infrastructure/deployment-guide.md](docs/infrastructure/deployment-guide.md).
+
+### Dapr Integration (Phase 5)
+
+As part of Phase 5 enhancements, the application now includes Dapr (Distributed Application Runtime) integration:
+
+- **Sidecar Architecture**: Each application pod now includes a Dapr sidecar container providing distributed application runtime capabilities
+- **Service Discovery**: Automatic service discovery and invocation between frontend and backend services
+- **State Management**: Redis-backed state management for user sessions and application state
+- **Pub/Sub Messaging**: Redis-backed pub/sub for event-driven communication
+- **Configuration Management**: Dynamic configuration management through Dapr components
+- **Observability**: Enhanced monitoring and tracing capabilities
+
+The deployment now consists of:
+- **Backend**: 2 containers per pod (application + Dapr sidecar) - 2 replicas
+- **Frontend**: 2 containers per pod (application + Dapr sidecar) - 2 replicas  
+- **Redis**: 1 container (state store and pub/sub broker) - 1 replica
 
 ### Configuration
 Sensitive configuration values (database URLs, API keys) should be provided as secrets during Helm installation. See the Helm documentation for details.
@@ -63,6 +89,8 @@ Sensitive configuration values (database URLs, API keys) should be provided as s
 - **Database**: PostgreSQL with SQLModel ORM
 - **Authentication**: JWT-based authentication with secure token handling
 - **AI/Chatbot**: Natural Language Processing with intent recognition and task management
+- **Distributed Runtime**: Dapr (Distributed Application Runtime) for microservice capabilities
+- **State Management**: Redis for state storage and pub/sub messaging
 - **Containerization**: Docker and Docker Compose for deployment
 - **Testing**: Unit, Integration, Functional, and E2E testing frameworks
 
@@ -249,6 +277,9 @@ For detailed environment setup instructions, refer to `documentation/ENVIRONMENT
 - **Component Architecture**: Reusable, modular components
 - **Real-time Updates**: Event-driven updates across components
 - **Activity Tracking**: Comprehensive logging of user actions
+- **Dapr Integration**: Sidecar architecture for distributed application capabilities
+- **Service Discovery**: Automatic service discovery and invocation
+- **Pub/Sub Messaging**: Event-driven communication patterns
 - **Containerization**: Docker support for consistent deployments
 - **Testing Frameworks**: Unit, integration, functional, and E2E testing coverage
 
@@ -349,3 +380,5 @@ The application uses specialized AI agents for various functions, documented in 
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 # Kubernetes-Deployment
+"# todo_deploy" 
+"# todo_deploy" 

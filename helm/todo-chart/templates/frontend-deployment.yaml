@@ -18,7 +18,9 @@ spec:
         {{- include "todo-app.selectorLabels" . | nindent 8 }}
         app: {{ include "todo-app.name" . }}-frontend
       annotations:
-        dapr.io/enabled: "false"  # Placeholder for future Dapr integration
+        {{ include "todo-app.dapr.annotations" (dict "appId" .Values.frontend.dapr.appId "appPort" .Values.frontend.dapr.appPort "Values" .Values) | indent 8 }}
+        dapr.io/config: "appconfig"
+
     spec:
       containers:
       - name: frontend
@@ -28,7 +30,7 @@ spec:
         - containerPort: 3000
         env:
         - name: NEXT_PUBLIC_API_BASE_URL
-          value: "http://{{ include "todo-app.fullname" . }}-backend:{{ .Values.backend.service.port }}"
+          value: "http://localhost:3500/v1.0/invoke/backend-app/method"
         - name: NEXT_PUBLIC_APP_URL
           value: "http://{{ include "todo-app.fullname" . }}-frontend:{{ .Values.frontend.service.port }}"
         resources:

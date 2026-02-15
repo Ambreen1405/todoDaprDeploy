@@ -1,0 +1,49 @@
+# Values for todo-app Helm chart with external Redis
+
+# Frontend configuration
+frontend:
+  image:
+    repository: rimshaarshad/frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+
+# Backend configuration
+backend:
+  image:
+    repository: rimshaarshad/backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+
+# Database configuration
+database:
+  url: "postgresql://neondb_owner:npg_hAXfM7oN1pqV@ep-empty-recipe-ahl0tehx-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+# Secrets (using values from backend/.env file)
+secrets:
+  databaseUrl: "YOUR_DATABASE_URL_HERE"
+  secretKey: "YOUR_SECRET_KEY_HERE"
+  betterAuthSecret: "YOUR_BETTER_AUTH_SECRET_HERE"
+  cohereApiKey: "YOUR_COHERE_API_KEY_HERE"
+
+# Disable the Redis subchart dependency to avoid conflicts
+redis:
+  enabled: false
+
+# Dapr configuration
+dapr:
+  enabled: true
+
+# Update Dapr components to use the external Redis
+stateStore:
+  type: redis
+  redisHost: todo-redis-master:6379  # Point to the external Redis service
+  secretName: redis-secret
+  secretKey: redis-password
+
+pubsub:
+  type: redis
+  redisHost: todo-redis-master:6379  # Point to the external Redis service
+  secretName: redis-secret
+  secretKey: redis-password

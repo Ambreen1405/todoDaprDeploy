@@ -15,7 +15,7 @@ router = APIRouter(tags=["Tasks"])
 
 
 @router.get("/tasks", response_model=List[TaskResponse])
-def read_tasks(
+async def read_tasks(
     skip: int = 0,
     limit: int = 100,
     completed: bool = Query(None, description="Filter by completion status"),
@@ -28,7 +28,7 @@ def read_tasks(
     """
     Get all tasks for the current user with optional filtering, sorting, and pagination
     """
-    return get_tasks(
+    return await get_tasks(
         user_id=current_user.id,
         db=db,
         skip=skip,
@@ -41,7 +41,7 @@ def read_tasks(
 
 
 @router.post("/tasks", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
-def create_new_task(
+async def create_new_task(
     task: TaskCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_session)
@@ -49,11 +49,11 @@ def create_new_task(
     """
     Create a new task for the current user
     """
-    return create_task(task, current_user.id, db)
+    return await create_task(task, current_user.id, db)
 
 
 @router.get("/tasks/{task_id}", response_model=TaskResponse)
-def read_task(
+async def read_task(
     task_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_session)
@@ -61,7 +61,7 @@ def read_task(
     """
     Get a specific task by ID if it belongs to the current user
     """
-    task = get_task_by_id(task_id, current_user.id, db)
+    task = await get_task_by_id(task_id, current_user.id, db)
     if not task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -71,7 +71,7 @@ def read_task(
 
 
 @router.put("/tasks/{task_id}", response_model=TaskResponse)
-def update_existing_task(
+async def update_existing_task(
     task_id: int,
     task_update: TaskUpdate,
     current_user: User = Depends(get_current_user),
@@ -80,7 +80,7 @@ def update_existing_task(
     """
     Update a task if it belongs to the current user
     """
-    updated_task = update_task(task_id, task_update, current_user.id, db)
+    updated_task = await update_task(task_id, task_update, current_user.id, db)
     if not updated_task:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -90,7 +90,7 @@ def update_existing_task(
 
 
 @router.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_existing_task(
+async def delete_existing_task(
     task_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_session)
@@ -98,7 +98,7 @@ def delete_existing_task(
     """
     Delete a task if it belongs to the current user
     """
-    success = delete_task(task_id, current_user.id, db)
+    success = await delete_task(task_id, current_user.id, db)
     if not success:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

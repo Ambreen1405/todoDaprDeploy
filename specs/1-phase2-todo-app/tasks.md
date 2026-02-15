@@ -58,7 +58,7 @@
 - [x] T013 [P] Create database models base class in backend/models/base.py
 - [x] T014 [P] Create API response models in backend/schemas/
 - [x] T015 Set up Alembic for database migrations in backend/alembic/
-- [x] T016 [P] Create frontend API client utilities in frontend/src/app/api/client.ts
+- [x] T016 [P] Create frontend API client utilities in frontend/src/lib/client.ts
 - [x] T017 [P] Create frontend authentication context in frontend/src/app/context/auth.tsx
 - [x] T018 Create basic error handling middleware in backend/middleware/error_handler.py
 - [x] T019 Set up basic logging configuration in backend/utils/logging.py
@@ -77,7 +77,7 @@
 - [x] T025 [P] [US1] Create Register component in frontend/src/app/components/Auth/Register.tsx
 - [x] T026 [P] [US1] Create Login component in frontend/src/app/components/Auth/Login.tsx
 - [x] T027 [P] [US1] Create Logout functionality in frontend/src/app/components/Auth/Logout.tsx
-- [x] T028 [P] [US1] Create auth API functions in frontend/src/app/api/auth.ts
+- [x] T028 [P] [US1] Create auth API functions in frontend/src/lib/auth.ts
 - [x] T029 [US1] Create protected dashboard page in frontend/src/app/pages/dashboard/page.tsx
 - [x] T030 [US1] Implement JWT token storage and retrieval in frontend/src/app/utils/auth.ts
 - [x] T031 [US1] Create public home/index page that redirects to login if unauthenticated
@@ -101,7 +101,7 @@
 - [x] T045 [P] [US2] Create TaskList component in frontend/src/app/components/Task/TaskList.tsx
 - [x] T046 [P] [US2] Create TaskItem component in frontend/src/app/components/Task/TaskItem.tsx
 - [x] T047 [P] [US2] Create TaskForm component in frontend/src/app/components/Task/TaskForm.tsx
-- [x] T048 [P] [US2] Create tasks API functions in frontend/src/app/api/tasks.ts
+- [x] T048 [P] [US2] Create tasks API functions in frontend/src/lib/tasks.ts
 - [x] T049 [US2] Add task management functionality to dashboard page
 - [x] T050 [US2] Implement task filtering, sorting, and pagination
 - [x] T051 [US2] Add task validation according to spec (title length, priority enum, etc.)

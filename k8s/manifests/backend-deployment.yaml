@@ -16,11 +16,15 @@ spec:
       labels:
         app: todo-backend
       annotations:
-        dapr.io/enabled: "false"  # Placeholder for future Dapr integration
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "backend-app"
+        dapr.io/app-port: "8000"
+        dapr.io/log-as-json: "true"
     spec:
       containers:
       - name: backend
         image: todo-backend:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
         env:

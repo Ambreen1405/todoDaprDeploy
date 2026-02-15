@@ -11,7 +11,12 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 # Install dependencies
 COPY package*.json ./
-RUN npm install
+RUN npm config set fetch-retries 5 \
+ && npm config set fetch-retry-factor 10 \
+ && npm config set fetch-retry-mintimeout 20000 \
+ && npm config set fetch-retry-maxtimeout 120000
+
+RUN npm install --legacy-peer-deps
 
 # Copy app source
 COPY . .

@@ -50,3 +50,15 @@ Selector labels
 app.kubernetes.io/name: {{ include "todo-app.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
+
+{{- define "todo-app.dapr.annotations" -}}
+{{- if .Values.dapr.enabled }}
+dapr.io/enabled: "true"
+dapr.io/app-id: {{ .appId }}
+dapr.io/app-port: "{{ .appPort }}"
+dapr.io/log-level: {{ .Values.dapr.logLevel }}
+{{- if .Values.dapr.enableMetrics }}
+dapr.io/enable-metrics: "{{ .Values.dapr.enableMetrics }}"
+{{- end }}
+{{- end }}
+{{- end }}

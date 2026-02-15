@@ -1,0 +1,49 @@
+# Simplified values for todo-app Helm chart
+
+# Frontend configuration
+frontend:
+  image:
+    repository: rimshaarshad/frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+
+# Backend configuration
+backend:
+  image:
+    repository: rimshaarshad/backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+
+# Database configuration
+database:
+  url: "postgresql://neondb_owner:npg_hAXfM7oN1pqV@ep-empty-recipe-ahl0tehx-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+# Secrets (using values from backend/.env file)
+secrets:
+  databaseUrl: "YOUR_DATABASE_URL_HERE"
+  secretKey: "YOUR_SECRET_KEY_HERE"
+  betterAuthSecret: "YOUR_BETTER_AUTH_SECRET_HERE"
+  cohereApiKey: "YOUR_COHERE_API_KEY_HERE"
+
+# Disable the complex Redis subchart and use a simple Redis
+redis:
+  enabled: false  # Disable the problematic Redis subchart
+
+# Dapr configuration
+dapr:
+  enabled: true
+
+# Override Dapr components to use a different Redis host or disable them temporarily
+stateStore:
+  type: redis
+  redisHost: localhost:6379  # Will be configured later
+  secretName: redis-secret
+  secretKey: redis-password
+
+pubsub:
+  type: redis
+  redisHost: localhost:6379  # Will be configured later
+  secretName: redis-secret
+  secretKey: redis-password

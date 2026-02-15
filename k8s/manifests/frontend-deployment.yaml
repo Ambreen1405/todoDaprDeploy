@@ -16,11 +16,15 @@ spec:
       labels:
         app: todo-frontend
       annotations:
-        dapr.io/enabled: "false"  # Placeholder for future Dapr integration
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "frontend-app"
+        dapr.io/app-port: "3000"
+        dapr.io/log-as-json: "true"
     spec:
       containers:
       - name: frontend
-        image: todo-frontend:latest
+        image: rimshaarshad/frontend:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
         env:

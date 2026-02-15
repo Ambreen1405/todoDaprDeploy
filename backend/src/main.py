@@ -6,6 +6,7 @@ from .api.task_router import router as task_router
 from .api.health_router import router as health_router
 from .api.activities_router import router as activities_router
 from .api.chat_router import router as chat_router
+from .api.dapr_events_router import router as dapr_events_router
 from .middleware.rate_limit import RateLimitMiddleware
 from .middleware.error_handler import (
     http_exception_handler,
@@ -81,6 +82,9 @@ def create_app():
 
     app.include_router(chat_router)
     logger.info("Chat router included")
+
+    app.include_router(dapr_events_router)
+    logger.info("Dapr events router included")
 
     @app.get("/")
     def read_root():

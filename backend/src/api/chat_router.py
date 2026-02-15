@@ -14,6 +14,7 @@ from src.models.user import User
 from src.ai.chatbot_orchestrator import ChatbotOrchestrator
 from src.services.chat_service import ChatService
 from src.models.chat import ChatMessageType
+from src.utils.dapr.state_manager import state_manager
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -56,49 +57,49 @@ async def process_chat_message(
 
         # If it's a confirmation response, handle it specially
         if is_confirmation_response and request.session_id:
-            # Check if there are pending actions in the conversation state
-            if hasattr(chatbot, 'conversation_states') and request.session_id in chatbot.conversation_states:
-                session_state = chatbot.conversation_states[request.session_id]
-                if session_state.get('pending_actions'):
-                    # This is a confirmation response, handle it as such
-                    result = await chatbot.handle_confirmation(
-                        session_id=request.session_id,
-                        user_response=request.message
-                    )
+            # Check if there are pending actions in the Dapr state store
+            state_key = f"chat:session:{request.session_id}"
+            session_state = await state_manager.get_state(state_key)
+            if session_state and session_state.get('pending_actions'):
+                # This is a confirmation response, handle it as such
+                result = await chatbot.handle_confirmation(
+                    session_id=request.session_id,
+                    user_response=request.message
+                )
 
-                    # Save the user's message to the database
-                    session_id = result.get('session_id', request.session_id or '')
-                    ChatService.create_chat_message(
-                        session=db_session,
-                        user_id=current_user.id,
-                        session_id=session_id,
-                        content=request.message,
-                        message_type=ChatMessageType.USER_INPUT
-                    )
+                # Save the user's message to the database
+                session_id = result.get('session_id', request.session_id or '')
+                ChatService.create_chat_message(
+                    session=db_session,
+                    user_id=current_user.id,
+                    session_id=session_id,
+                    content=request.message,
+                    message_type=ChatMessageType.USER_INPUT
+                )
 
-                    # Save the AI's response to the database
-                    ChatService.create_chat_message(
-                        session=db_session,
-                        user_id=current_user.id,
-                        session_id=session_id,
-                        content=result.get('response', ''),
-                        message_type=ChatMessageType.AI_RESPONSE
-                    )
+                # Save the AI's response to the database
+                ChatService.create_chat_message(
+                    session=db_session,
+                    user_id=current_user.id,
+                    session_id=session_id,
+                    content=result.get('response', ''),
+                    message_type=ChatMessageType.AI_RESPONSE
+                )
 
-                    # Create or update chat session if it doesn't exist
-                    ChatService.get_or_create_chat_session(
-                        session=db_session,
-                        user_id=current_user.id,
-                        session_id=session_id
-                    )
+                # Create or update chat session if it doesn't exist
+                ChatService.get_or_create_chat_session(
+                    session=db_session,
+                    user_id=current_user.id,
+                    session_id=session_id
+                )
 
-                    return ChatMessageResponse(
-                        response=result.get('response', ''),
-                        response_type=result.get('response_type', 'success'),
-                        session_id=session_id,
-                        task_id=str(result.get('task_id')) if result.get('task_id') is not None else None,
-                        suggestions=result.get('suggestions', [])
-                    )
+                return ChatMessageResponse(
+                    response=result.get('response', ''),
+                    response_type=result.get('response_type', 'success'),
+                    session_id=session_id,
+                    task_id=str(result.get('task_id')) if result.get('task_id') is not None else None,
+                    suggestions=result.get('suggestions', [])
+                )
 
         # Process the user message normally
         result = await chatbot.process_message(

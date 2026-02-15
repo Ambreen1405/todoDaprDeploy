@@ -16,7 +16,7 @@ links:
   adr: null
   pr: null
 files_yaml:
-  - "frontend/src/app/api/client.ts"
+  - "frontend/src/lib/client.ts"
   - "frontend/src/components/Common/FloatingChatbot.tsx"
   - "frontend/next.config.js"
   - "docker-config/docker-compose.yml"
@@ -49,7 +49,7 @@ This change should be applied across all folders and files in the root directory
 ## Response Text
 Successfully replaced all instances of http://localhost:8000 with https://rimshaarshad-todo-app.hf.space across the entire codebase. The following files were updated:
 
-1. Frontend API client: frontend/src/app/api/client.ts
+1. Frontend API client: frontend/src/lib/client.ts
 2. Floating chatbot component: frontend/src/components/Common/FloatingChatbot.tsx
 3. Next.js config: frontend/next.config.js
 4. Docker compose files: docker-config/docker-compose.yml and docker-config/docker-compose.dev.yml

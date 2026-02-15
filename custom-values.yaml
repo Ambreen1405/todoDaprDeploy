@@ -1,0 +1,18 @@
+frontend:
+  image:
+    repository: rimshaarshad/frontend
+    tag: latest
+    pullPolicy: IfNotPresent  # Changed from Never for Docker Desktop
+
+backend:
+  image:
+    repository: rimshaarshad/backend
+    tag: latest
+    pullPolicy: IfNotPresent  # Changed from IfNotPresent to ensure local image is used
+
+redis:
+  enabled: true
+  architecture: standalone  # Use standalone instead of replication for simplicity
+
+dapr:
+  enabled: true

@@ -18,7 +18,9 @@ spec:
         {{- include "todo-app.selectorLabels" . | nindent 8 }}
         app: {{ include "todo-app.name" . }}-backend
       annotations:
-        dapr.io/enabled: "false"  # Placeholder for future Dapr integration
+        {{ include "todo-app.dapr.annotations" (dict "appId" .Values.backend.dapr.appId "appPort" .Values.backend.dapr.appPort "Values" .Values) | indent 8 }}
+        dapr.io/config: "appconfig"
+
     spec:
       containers:
       - name: backend

@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '../../context/auth';
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { authApi } from '../../api/auth';
+
 
 interface LoginFormData {
   email: string;
@@ -11,49 +12,48 @@ interface LoginFormData {
 
 const Login: React.FC = () => {
   const [formData, setFormData] = useState<LoginFormData>({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const router = useRouter();
-  const { login } = useAuth();
 
   const validateField = (name: string, value: string) => {
     switch (name) {
-      case 'email':
+      case "email":
         if (!value) {
-          return 'Email is required';
+          return "Email is required";
         }
         if (!/\S+@\S+\.\S+/.test(value)) {
-          return 'Email is invalid';
+          return "Email is invalid";
         }
-        return '';
-      case 'password':
+        return "";
+      case "password":
         if (!value) {
-          return 'Password is required';
+          return "Password is required";
         }
         if (value.length < 6) {
-          return 'Password must be at least 6 characters';
+          return "Password must be at least 6 characters";
         }
-        return '';
+        return "";
       default:
-        return '';
+        return "";
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
 
     // Clear error for this field when user types
     if (errors[name]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[name];
         return newErrors;
@@ -86,20 +86,28 @@ const Login: React.FC = () => {
     setLoading(true);
 
     try {
-      const success = await login(formData.email, formData.password);
+      const result = await authApi.login({
+        email: formData.email,
+        password: formData.password,
+      });
 
-      if (success) {
-        // Trigger event to update dashboard stats after login
-        window.dispatchEvent(new CustomEvent('task-updated'));
+      if (result.success && result.token) {
+        // save token
+        localStorage.setItem("access_token", result.token);
 
-        // Redirect to dashboard or wherever appropriate
-        router.push('/dashboard');
+        // trigger updates if needed
+        window.dispatchEvent(new CustomEvent("task-updated"));
+
+        // navigate to dashboard
+        router.push("/dashboard");
       } else {
-        setError('Login failed. Please check your credentials and try again.');
+        setError(
+          result.error || "Login failed. Please check your credentials.",
+        );
       }
     } catch (err) {
-      setError('An error occurred during login.');
-      console.error('Login error:', err);
+      setError("An error occurred during login.");
+      console.error("Login error:", err);
     } finally {
       setLoading(false);
     }
@@ -116,7 +124,7 @@ const Login: React.FC = () => {
             </button>
             <button
               className="flex-1 py-2 text-center font-semibold text-gray-500 hover:text-purple-600 transition-colors text-sm sm:text-base"
-              onClick={() => window.location.href = '/register'}
+              onClick={() => (window.location.href = "/register")}
             >
               Signup
             </button>
@@ -125,7 +133,9 @@ const Login: React.FC = () => {
           {/* Title */}
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold text-gray-800">Login Form</h1>
-            <p className="text-gray-600 text-[0.8rem] mt-2">Welcome back! Please sign in to continue</p>
+            <p className="text-gray-600 text-[0.8rem] mt-2">
+              Welcome back! Please sign in to continue
+            </p>
           </div>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
@@ -136,7 +146,10 @@ const Login: React.FC = () => {
             )}
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Email Address
               </label>
               <input
@@ -146,7 +159,7 @@ const Login: React.FC = () => {
                 autoComplete="email"
                 required
                 className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all text-sm sm:text-base ${
-                  errors.email ? 'border-red-300' : 'border-gray-300'
+                  errors.email ? "border-red-300" : "border-gray-300"
                 }`}
                 placeholder="Enter your email"
                 value={formData.email}
@@ -158,7 +171,10 @@ const Login: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Password
               </label>
               <input
@@ -168,7 +184,7 @@ const Login: React.FC = () => {
                 autoComplete="current-password"
                 required
                 className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all text-sm sm:text-base ${
-                  errors.password ? 'border-red-300' : 'border-gray-300'
+                  errors.password ? "border-red-300" : "border-gray-300"
                 }`}
                 placeholder="Enter your password"
                 value={formData.password}
@@ -180,7 +196,10 @@ const Login: React.FC = () => {
             </div>
 
             <div className="text-right">
-              <a href="#" className="text-sm text-purple-600 hover:text-purple-800 transition-colors">
+              <a
+                href="#"
+                className="text-sm text-purple-600 hover:text-purple-800 transition-colors"
+              >
                 Forgot password?
               </a>
             </div>
@@ -192,21 +211,37 @@ const Login: React.FC = () => {
             >
               {loading ? (
                 <div className="flex items-center justify-center">
-                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <svg
+                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
                   </svg>
                   Signing in...
                 </div>
               ) : (
-                'Login'
+                "Login"
               )}
             </button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-gray-600">
-              Not a member?{' '}
+              Not a member?{" "}
               <a
                 href="/register"
                 className="font-semibold text-purple-600 hover:text-purple-800 transition-colors"

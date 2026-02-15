@@ -3,14 +3,14 @@
 # Frontend configuration
 frontend:
   image:
-    repository: todo-frontend
+    repository: rimshaarshad/frontend
     tag: latest
-    pullPolicy: IfNotPresent
+    pullPolicy: Never # VERY IMPORTANT for Minikube
 
   service:
     type: NodePort
-    port: 80
-    nodePort: 30080  # Must be in range 30000-32767
+    port: 3000 # Next.js runs on 3000
+    nodePort: 30080
 
   replicaCount: 1
 
@@ -21,6 +21,11 @@ frontend:
     limits:
       memory: "512Mi"
       cpu: "500m"
+
+  # Frontend Dapr configuration
+  dapr:
+    appId: frontend-app
+    appPort: 3000
 
 # Backend configuration
 backend:
@@ -42,10 +47,22 @@ backend:
     limits:
       memory: "1Gi"
       cpu: "700m"
+  env:
+    - name: COHERE_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: cohere-secret
+          key: COHERE_API_KEY
+
+  # Backend Dapr configuration
+  dapr:
+    enabled: true
+    appId: backend-app
+    appPort: 8000
 
 # Database URL (should be provided as secret)
 database:
-  url: ""  # Should be provided as a secret
+  url: "" # Should be provided as a secret
 
 # Configuration values
 config:
@@ -66,3 +83,30 @@ secrets:
 # AI Operations labels
 ai:
   monitored: "true"
+
+# Redis configuration
+redis:
+  enabled: true
+  host: todo-app-redis-master.default.svc.cluster.local
+  port: 6379
+  passwordSecret: redis-secret
+
+# Dapr configuration
+dapr:
+  enabled: true
+  logLevel: debug
+  enableMetrics: true
+
+# State store configuration (Redis)
+stateStore:
+  type: redis
+  redisHost: todo-app-redis-master.default.svc.cluster.local:6379
+  secretName: redis-secret
+  secretKey: redis-password
+
+# Pub/Sub configuration (Redis)
+pubsub:
+  type: redis
+  redisHost: todo-app-redis-master.default.svc.cluster.local:6379
+  secretName: redis-secret
+  secretKey: redis-password
